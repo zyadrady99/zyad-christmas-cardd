@@ -1,0 +1,559 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#040b1b" />
+    <title>For you ✦ Merry Christmas from Zyad</title>
+    <meta name="description" content="A little Christmas surprise from Zyad, just for you." />
+    <meta property="og:title" content="For you ✦ A Christmas card from Zyad" />
+    <meta property="og:description" content="Open your card and watch the magic unfold." />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071731'/%3E%3Cpath d='M32 4 39 23 60 24 44 37 49 57 32 45 15 57 20 37 4 24 25 23Z' fill='%23ffdf96'/%3E%3C/svg%3E"
+    />
+    <style>
+      * {
+        margin: 0;
+      }
+      body {
+        background: #040b1b;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        cursor: crosshair;
+        touch-action: manipulation;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      aria-label="Merry Christmas. My favorite part of this year? Having you in it. Zyad"
+      role="img"
+      >Merry Christmas. My favorite part of this year? Having you in it. — Zyad</canvas
+    >
+    <noscript
+      ><p
+        style="
+          position: fixed;
+          inset: 35% 5% auto;
+          color: #ffe1a0;
+          text-align: center;
+          font:
+            italic 1.5rem Georgia,
+            serif;
+        "
+      >
+        Merry Christmas<br /><br />My favorite part of this year?<br />Having you in it.<br /><br />Zyad
+      </p></noscript
+    >
+    <script>
+      "use strict";
+      // All artwork is generated locally. No fonts, images, or scripts to load.
+      const canvas = document.querySelector("canvas"),
+        ctx = canvas.getContext("2d", { alpha: false }),
+        scene = document.createElement("canvas"),
+        tau = 2 * Math.PI,
+        rand = Math.random,
+        lights = [],
+        snow = [],
+        quiet = matchMedia("(prefers-reduced-motion: reduce)");
+      let shells = [];
+      let c = scene.getContext("2d");
+      // The composition uses a 610 x 1000 coordinate system centered horizontally.
+      let W,
+        H,
+        S,
+        X,
+        Y,
+        seed,
+        now = 0,
+        next = 0,
+        side = 1;
+      // Seeded randomness keeps the winter landscape stable on redraw.
+      function r() {
+        return (seed = (seed * 16807) % 2147483647) / 2147483647;
+      }
+      function dot(g, x, y, d, color) {
+        g.fillStyle = color;
+        g.beginPath();
+        g.arc(x, y, d, 0, tau);
+        g.fill();
+      }
+      function glow(g, x, y, d, color) {
+        let a = g.createRadialGradient(x, y, 0, x, y, d);
+        a.addColorStop(0, color);
+        a.addColorStop(1, color.slice(0, 7) + "00");
+        g.fillStyle = a;
+        g.fillRect(x - d, y - d, 2 * d, 2 * d);
+      }
+      function gradient(y, h, ...colors) {
+        let a = c.createLinearGradient(0, y, 0, y + h);
+        colors.forEach((k, i) => a.addColorStop(i / (colors.length - 1), k));
+        return a;
+      }
+      function line(points, color, w = 1) {
+        c.beginPath();
+        points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+        c.strokeStyle = color;
+        c.lineWidth = w;
+        c.stroke();
+      }
+      function spark(g, x, y, d, color) {
+        g.fillStyle = color;
+        g.beginPath();
+        for (let i = 0; i < 8; i++) {
+          let a = (i * Math.PI) / 4,
+            k = i % 2 ? d * 0.15 : d;
+          g.lineTo(x + Math.cos(a) * k * 0.72, y + Math.sin(a) * k);
+        }
+        g.fill();
+      }
+      function forest() {
+        c.save();
+        c.translate(0, -72);
+        for (let j = 0; j < 3; j++) {
+          let color = ["#163452", "#0a203b", "#06132a"][j];
+          for (let x = -W / 2 - 100; x < W / 2 + 100; x += 8 + r() * 21) {
+            let y = 603 + j * 44 + Math.cos(x * 0.012 + j) * 24,
+              h = (30 + r() * 115) * (1 + j * 0.23);
+            c.fillStyle = color;
+            c.beginPath();
+            c.moveTo(x, y - h);
+            for (let sign of [1, -1]) {
+              for (let i = 0; i <= 54; i++) {
+                let u = sign === 1 ? i / 54 : 1 - i / 54;
+                c.lineTo(x + sign * h * (0.018 + u * 0.21) * (0.42 + r() * 0.58), y - h + h * u);
+              }
+              if (sign === 1) {
+                c.lineTo(x + 40, 760);
+                c.lineTo(x - 40, 760);
+              }
+            }
+            c.fill();
+          }
+        }
+        c.fillStyle = gradient(661, 285, "#20405c", "#0b1b32", "#040b1b");
+        c.beginPath();
+        c.moveTo(-W / 2, 650);
+        c.quadraticCurveTo(0, 701, W / 2, 650);
+        c.lineTo(W / 2, Y + H + 74);
+        c.lineTo(-W / 2, Y + H + 74);
+        c.fill();
+        c.save();
+        c.scale(1, 0.27);
+        glow(c, 0, 702 / 0.27, 325, "#55eacb66");
+        c.restore();
+        for (let i = 0; i < 3000; i++) {
+          let x = (r() - 0.5) * W,
+            y = 677 + r() * 122;
+          c.fillStyle = r() < 0.8 ? "#bdefff35" : "#ffdf9260";
+          c.fillRect(x, y, r() * 6, 1);
+        }
+        c.restore();
+      }
+      // Six tiers of characters with gold garlands and glass ornaments.
+      function tree() {
+        glow(c, 0, 431, 340, "#00c89139");
+        c.textAlign = "center";
+        c.font = "bold 11px monospace";
+        for (let j = 5; j >= 0; j--) {
+          let y = 142 + j * 71,
+            h = 143 + j * 6,
+            w = 60 + j * 30;
+          for (let i = 0; i < 260 + j * 195; i++) {
+            let u = r() ** 0.65,
+              f = r() * 2 - 1,
+              x = w * f * u,
+              b = y + h * u - 29 * f * f * u + 6 * Math.sin(x * 0.14);
+            let colors =
+              u > 0.9
+                ? ["#cefef0", "#6cdbb9", "#239885"]
+                : ["#007063", "#039975", "#29bf8b", "#80f2b1", "#085349"];
+            c.fillStyle = colors[Math.floor(r() * colors.length)];
+            c.fillText("*+^/\\;:01"[Math.floor(r() * 9)], x, b);
+          }
+        }
+        for (let j = 0; j < 6; j++) {
+          let w = 46 + j * 29,
+            y = 235 + j * 78;
+          for (let x = -w; x <= w; x += 3) {
+            let b = y + 18 * Math.cos((x / w) * 2.3) + (x / w) * (j % 2 ? 10 : -10);
+            dot(c, x, b, 1.45, "#ffcb68");
+            if ((x + w) % 15 === 0) {
+              glow(c, x, b, 16, "#ffad37dc");
+              dot(c, x, b, 2.5, "#ffffd1");
+              lights.push([x, b, r() * 6]);
+            }
+          }
+          for (let i = 0; i < j + 2; i++) {
+            let x = ((2 * (i + 0.5)) / (j + 2) - 1) * w + (r() - 0.5) * 14,
+              b = y + 42 + r() * 16 - 26 * (x / w) ** 2,
+              d = 5 + r() * 6;
+            let red = r() < 0.69;
+            let a = c.createRadialGradient(x - d * 0.35, b - d * 0.45, 0, x, b, d);
+            a.addColorStop(0, "#fff7db");
+            a.addColorStop(0.3, red ? "#ff4762" : "#ffda62");
+            a.addColorStop(1, red ? "#830428" : "#af5510");
+            dot(c, x, b, d + 1, "#482231");
+            dot(c, x, b, d, a);
+          }
+        }
+        for (let i = 0; i < 145; i++) {
+          let u = r(),
+            x = (r() - 0.5) * (u * 397 + 23),
+            y = 163 + u * 491;
+          let color = ["#ff4968", "#ffcd49", "#8dffff"][i % 3];
+          glow(c, x, y, 12, color + "ac");
+          dot(c, x, y, 1.9, color);
+          lights.push([x, y, r() * 6]);
+        }
+        glow(c, 0, 131, 100, "#ffac30bb");
+        glow(c, 0, 131, 46, "#ffdc72");
+        for (let i = 0; i < 10; i++) {
+          let p = (k) => [
+            Math.sin((k * tau) / 10) * (k % 2 ? 17 : 42),
+            131 - Math.cos((k * tau) / 10) * (k % 2 ? 17 : 42),
+          ];
+          c.beginPath();
+          c.moveTo(0, 131);
+          c.lineTo(...p(i));
+          c.lineTo(...p(i + 1));
+          c.fillStyle = i % 2 ? "#fff6ba" : "#ffc248";
+          c.fill();
+        }
+        spark(c, 0, 131, 23, "#fff");
+      }
+      function gift(x, y, w, h, color) {
+        c.save();
+        c.translate(x, y - h);
+        c.fillStyle = gradient(0, h, color, "#530c27");
+        c.fillRect(-w / 2, 0, w, h);
+        c.fillStyle = "#21091b66";
+        c.fillRect(-w / 2, 10, w, 5);
+        c.fillStyle = color;
+        c.fillRect(-w / 2 - 3, 0, w + 6, 10);
+        c.fillStyle = gradient(0, h, "#fff6ac", "#d88b26", "#ffdd79");
+        c.fillRect(-w * 0.085, 0, w * 0.17, h);
+        c.strokeStyle = "#ffda76";
+        c.lineWidth = 3;
+        for (let s of [-1, 1]) {
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.bezierCurveTo(s * 9, -28, s * w * 0.56, -13, 0, 0);
+          c.stroke();
+        }
+        c.restore();
+      }
+      function signature() {
+        c.save();
+        c.translate(-163, 795);
+        let gold = gradient(-12, 134, "#ffcd6e", "#fff7cb", "#ffc85e", "#fff5b4");
+        c.strokeStyle = gold;
+        c.lineJoin = "round";
+        c.lineCap = "round";
+        c.shadowColor = "#fba53188";
+        c.shadowBlur = 13;
+        function pen(d, w) {
+          c.lineWidth = w;
+          c.stroke(new Path2D(d));
+        }
+        pen("M0 23 Q-4 -4 48 3 Q99 11 118 -4 Q69 26 8 94 Q36 78 78 90 Q102 98 118 82", 5);
+        pen("M107 3 L15 89", 8);
+        pen(
+          "M94 53 Q120 22 106 55 C77 123 125 81 143 44 C130 83 98 157 72 134 C49 111 126 107 161 67",
+          5,
+        );
+        pen("M199 50 C192 16 133 84 157 88 Q175 92 203 42 C178 98 202 99 227 62", 5);
+        pen("M261 49 C249 20 194 91 224 88 Q248 87 294 -8 C258 53 216 124 310 55", 5);
+        pen("M141 49 L118 100 M199 48 L185 78 M285 9 L249 78", 7);
+        pen("M142 112 Q224 89 327 100", 2);
+        c.restore();
+        for (let s of [-1, 1]) {
+          spark(c, 194 * s, 859, 11, "#ffde8a");
+          line(
+            [
+              [209 * s, 859],
+              [260 * s, 859],
+            ],
+            "#d7b16780",
+          );
+        }
+      }
+      // Cache the sky and tree separately so the tree can fade in after the particles.
+      function build() {
+        seed = 726;
+        lights.length = snow.length = 0;
+        c.fillStyle = gradient(Y, H, "#020617", "#071731", "#174162", "#040b1b", "#040b1b");
+        c.fillRect(-W / 2, Y, W, H);
+        for (let i = 0; i < W * 0.49; i++) {
+          let x = (r() - 0.5) * W,
+            y = Y + r() * (650 - Y);
+          dot(c, x, y, r() * 1.4, "#daedff99");
+          if (i % 13 === 0) spark(c, x, y, 3 + r() * 6, "#fff2ce");
+        }
+        forest();
+        const back = c;
+        layer.width = scene.width;
+        layer.height = scene.height;
+        c = layer.getContext("2d");
+        c.setTransform(back.getTransform());
+        c.translate(0, -27);
+        c.scale(0.89, 0.89);
+        tree();
+        for (let s of [-1, 1]) {
+          gift(s * 185, 707, 75, 65, "#c71c40");
+          gift(s * 121, 728, 66, 51, s === 1 ? "#e33b43" : "#147678");
+          gift(s * 222, 733, 46, 40, "#ea3850");
+        }
+        gift(-60, 717, 40, 35, "#d62539");
+        c = back;
+        particles.length = 0;
+        for (let i = 0; i < 1600; i++) {
+          let u = Math.sqrt(r()),
+            x = (r() - 0.5) * u * 369,
+            y = 108 + u * 480;
+          particles.push([r() * 412 - 206, r() * 272 - 136, x, y, r() * 6.28, r() * 2 + 1]);
+        }
+
+        for (let i = 0; i < Math.min(480, W * 0.31); i++)
+          snow.push([r() * W - W / 2, r() * H, r() * 2 + 0.5, r() * tau]);
+      }
+      function resize() {
+        const w = Math.max(1, canvas.clientWidth),
+          h = Math.max(1, canvas.clientHeight);
+        const d = Math.min(window.devicePixelRatio || 1, 2, 2400 / Math.max(w, h));
+        S = Math.min(w / 610, h / 1000);
+        W = w / S;
+        H = h / S;
+        X = w / 2;
+        Y = (1000 - H) / 2;
+        canvas.width = scene.width = Math.round(w * d);
+        canvas.height = scene.height = Math.round(h * d);
+        for (let g of [ctx, c])
+          g.setTransform(
+            canvas.width / W,
+            0,
+            0,
+            canvas.height / H,
+            canvas.width / 2,
+            (-Y * canvas.height) / H,
+          );
+        build();
+        draw(quiet.matches ? 8 : now);
+      }
+      function burst(x, y) {
+        if (shells.length >= 7) shells.shift();
+        let color = ["#ff667e", "#ffe099", "#69ecff", "#ffab55"][Math.floor(rand() * 4)];
+        shells.push({
+          x,
+          y,
+          color,
+          start: now,
+          stars: Array.from({ length: 105 }, (_, i) => {
+            let a = i * 2.4,
+              v = 45 + rand() * 121;
+            return [Math.cos(a) * v, Math.sin(a) * v, rand() * 0.6 + 1.2];
+          }),
+        });
+      }
+      function fireworks(t) {
+        if (!quiet.matches && t > next) {
+          burst(side * Math.min(W * 0.34, 430), 188 + rand() * 153);
+          side *= -1;
+          next = t + 0.79;
+        }
+        shells = shells.filter((b) => t - b.start < 1.81);
+        for (let b of shells) {
+          let u = t - b.start;
+          for (let [vx, vy, end] of b.stars) {
+            if (u >= end) continue;
+            for (let j = 0; j < 4; j++) {
+              let a = Math.max(0, u - j * 0.033),
+                k = 1 - Math.exp(-2 * a);
+              ctx.globalAlpha = (1 - u / end) * (1 - j * 0.23);
+              dot(ctx, b.x + vx * k, b.y + vy * k + 51 * a * a, 2 - j * 0.32, j ? b.color : "#fff4ca");
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      const layer = document.createElement("canvas"),
+        particles = [];
+      function ease(v) {
+        v = Math.max(0, Math.min(1, v));
+        return v * v * (3 - 2 * v);
+      }
+      function label(word, y, font, color) {
+        ctx.fillStyle = color;
+        ctx.font = font;
+        ctx.textAlign = "center";
+        ctx.fillText(word, 0, y, 556);
+      }
+      function card(t) {
+        const f = ease((t - 1.75) / 1.1);
+        ctx.save();
+        ctx.translate(0, 464 + Math.sin(t * 2) * 8 - 60 * f);
+        ctx.rotate(-0.085 + 0.05 * Math.sin(t * 1.9) + f * 0.35);
+        let z = 0.72 + 0.28 * ease(t / 0.6);
+        ctx.scale(z * (1 - 0.52 * f), z * (1 - 0.25 * f));
+        ctx.globalAlpha = 1 - f;
+        ctx.shadowColor = "#000a";
+        ctx.shadowBlur = 30;
+        ctx.shadowOffsetY = 17;
+        let a = ctx.createLinearGradient(-210, -145, 210, 145);
+        ["#580f24", "#ac2941", "#781329", "#430c20"].forEach((k, i) => a.addColorStop(i / 3, k));
+        ctx.fillStyle = a;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(-217, -145, 434, 290, 13);
+        else ctx.rect(-217, -145, 434, 290);
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = "#fcd28b";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-205, -133, 410, 266);
+        ctx.strokeRect(-201, -129, 402, 258);
+        for (let x of [-180, 180]) for (let y of [-108, 108]) spark(ctx, x, y, 15, "#ffdb94");
+        ctx.save();
+        ctx.translate(0, -53);
+        ctx.rotate(t * 0.28);
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 6; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, 45);
+          for (let j of [16, 27]) {
+            ctx.moveTo(-10, j + 9);
+            ctx.lineTo(0, j);
+            ctx.lineTo(10, j + 9);
+          }
+          ctx.stroke();
+          dot(ctx, 0, 46, 2.6, "#ffdc96");
+        }
+        ctx.restore();
+        label("For you", 52, "italic 62px Georgia, serif", "#fff2cb");
+        label("✦    ─────    ✦    ─────    ✦", 98, "14px Georgia", "#ffdb94");
+        ctx.restore();
+      }
+      // Card -> glowing particles -> tree. All times are in seconds.
+      function transform(t) {
+        if (t < 2.86) card(t);
+        if (t > 1.65 && t < 4.95) {
+          for (let [x, y, a, b, p, d] of particles) {
+            let u = ease((t - 1.65 - p * 0.094) / 2.06),
+              v = Math.sin(u * Math.PI);
+            ctx.globalAlpha = ease((t - 1.65) / 0.6) * (1 - ease((t - 4.17) / 0.77));
+            let xx = x * (1 - u) + a * u + v * 126 * Math.sin(p + u * 4);
+            let yy = (450 + y) * (1 - u) + b * u + v * (93 * Math.cos(p + u * 4) - 68);
+            dot(ctx, xx, yy, d, u > 0.7 && p > 2 ? "#80ffd8" : "#ffdf95");
+            if (p < 0.31) spark(ctx, xx, yy, d * 4, "#fff5cc");
+          }
+        }
+        ctx.globalAlpha = ease((t - 3.65) / 1.07);
+        if (t > 3.65) ctx.drawImage(layer, -W / 2, Y, W, H);
+        if (t > 3.65) {
+          for (let [x, y, p] of lights) {
+            let k = Math.sin(p + t * 3);
+            if (k > 0.76) spark(ctx, x * 0.89, y * 0.89 - 27, 42 * (k - 0.76), "#fffce1");
+          }
+          spark(ctx, 0, 90, 24 + Math.sin(t * 3) * 13, "#fffce8");
+        }
+        ctx.globalAlpha = 1;
+      }
+      // Reveal the greeting line by line, ending with the hand-drawn signature.
+      function message(t) {
+        if (t < 4.45) return;
+        ctx.save();
+        let m = ease((t - 4.45) / 0.87);
+        ctx.translate(0, 20 * (1 - m));
+        ctx.globalAlpha = m;
+        label("Merry Christmas", 747, "italic 68px Georgia, serif", "#ffe1a0");
+        ctx.globalAlpha = ease((t - 5) / 0.85);
+        label("My favorite part of this year?", 800, "27px Georgia, serif", "#fff5da");
+        label("Having you in it.", 836, "27px Georgia, serif", "#fff5da");
+        ctx.globalAlpha = ease((t - 5.66) / 0.84);
+        let old = c;
+        c = ctx;
+        c.save();
+        c.translate(0, 389);
+        c.scale(0.61, 0.61);
+        signature();
+        c.restore();
+        c = old;
+        ctx.restore();
+      }
+      function draw(t) {
+        ctx.drawImage(scene, -W / 2, Y, W, H);
+        fireworks(t);
+        transform(t);
+        message(t);
+        for (let [x, y, d, p] of snow) {
+          ctx.globalAlpha = 0.28 + d * 0.21;
+          dot(ctx, x + Math.sin(t * 0.65 + p) * 19, Y + ((y + t * (19 + d * 18)) % H), d, "#eafaff");
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Pause in the background. Reduced-motion visitors see the finished card.
+      let last = null,
+        animationId;
+      function frame(ms) {
+        if (last === null) last = ms;
+        if (ms - last >= 29) {
+          now += Math.min(0.09, (ms - last) / 1000);
+          last = ms;
+          draw(now);
+        }
+        animationId = requestAnimationFrame(frame);
+      }
+      function syncMotion() {
+        cancelAnimationFrame(animationId);
+        last = null;
+        if (document.hidden) return;
+        if (quiet.matches) {
+          shells.length = 0;
+          draw(8);
+          return;
+        }
+        draw(now);
+        animationId = requestAnimationFrame(frame);
+      }
+      function replay() {
+        if (quiet.matches) return;
+        now = 0;
+        next = 0;
+        side = 1;
+        last = null;
+        shells.length = 0;
+        draw(0);
+      }
+      // Tap Zyad to replay, or tap anywhere else to add a firework.
+      canvas.addEventListener("pointerdown", (e) => {
+        if (quiet.matches || e.button !== 0) return;
+        const x = (e.clientX - X) / S,
+          y = Y + e.clientY / S;
+        if (now >= 6.5 && Math.abs(x) < 108 && Math.abs(y - 913) < 49) replay();
+        else burst(x, y);
+      });
+      window.addEventListener("keydown", (e) => {
+        if (!e.repeat && e.key === "Enter" && !e.ctrlKey && !e.altKey && !e.metaKey) replay();
+      });
+      document.addEventListener("visibilitychange", syncMotion);
+      if (quiet.addEventListener) quiet.addEventListener("change", syncMotion);
+      else quiet.addListener(syncMotion);
+      window.addEventListener("resize", resize);
+      resize();
+      syncMotion();
+    </script>
+  </body>
+</html>
